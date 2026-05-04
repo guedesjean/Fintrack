@@ -1,0 +1,180 @@
+version: "3.8"
+
+services:
+  auth-db:
+    image: postgres:16
+    container_name: fintrack-auth-db
+    environment:
+      POSTGRES_DB: fintrack_auth
+      POSTGRES_USER: fintrack
+      POSTGRES_PASSWORD: fintrack123
+    ports:
+      - "5431:5432"
+    networks:
+      - fintrack-network
+
+  user-db:
+    image: postgres:16
+    container_name: fintrack-user-db
+    environment:
+      POSTGRES_DB: fintrack_user
+      POSTGRES_USER: fintrack
+      POSTGRES_PASSWORD: fintrack123
+    ports:
+      - "5432:5432"
+    networks:
+      - fintrack-network
+
+  wallet-db:
+    image: postgres:16
+    container_name: fintrack-wallet-db
+    environment:
+      POSTGRES_DB: fintrack_wallet
+      POSTGRES_USER: fintrack
+      POSTGRES_PASSWORD: fintrack123
+    ports:
+      - "5433:5432"
+    networks:
+      - fintrack-network
+
+  category-db:
+    image: postgres:16
+    container_name: fintrack-category-db
+    environment:
+      POSTGRES_DB: fintrack_category
+      POSTGRES_USER: fintrack
+      POSTGRES_PASSWORD: fintrack123
+    ports:
+      - "5434:5432"
+    networks:
+      - fintrack-network
+
+  transaction-db:
+    image: postgres:16
+    container_name: fintrack-transaction-db
+    environment:
+      POSTGRES_DB: fintrack_transaction
+      POSTGRES_USER: fintrack
+      POSTGRES_PASSWORD: fintrack123
+    ports:
+      - "5435:5432"
+    networks:
+      - fintrack-network
+
+  notification-db:
+    image: postgres:16
+    container_name: fintrack-notification-db
+    environment:
+      POSTGRES_DB: fintrack_notification
+      POSTGRES_USER: fintrack
+      POSTGRES_PASSWORD: fintrack123
+    ports:
+      - "5436:5432"
+    networks:
+      - fintrack-network
+
+  auth-service:
+    build: ./auth-service
+    container_name: fintrack-auth-service
+    depends_on:
+      - auth-db
+    environment:
+      DB_HOST: auth-db
+      DB_PORT: 5432
+      DB_NAME: fintrack_auth
+      DB_USER: fintrack
+      DB_PASS: fintrack123
+    ports:
+      - "8081:8081"
+    networks:
+      - fintrack-network
+
+  user-service:
+    build: ./user-service
+    container_name: fintrack-user-service
+    depends_on:
+      - user-db
+    environment:
+      DB_HOST: user-db
+      DB_PORT: 5432
+      DB_NAME: fintrack_user
+      DB_USER: fintrack
+      DB_PASS: fintrack123
+    ports:
+      - "8082:8082"
+    networks:
+      - fintrack-network
+
+  wallet-service:
+    build: ./wallet-service
+    container_name: fintrack-wallet-service
+    depends_on:
+      - wallet-db
+    environment:
+      DB_HOST: wallet-db
+      DB_PORT: 5432
+      DB_NAME: fintrack_wallet
+      DB_USER: fintrack
+      DB_PASS: fintrack123
+    ports:
+      - "8083:8083"
+    networks:
+      - fintrack-network
+
+  category-service:
+    build: ./category-service
+    container_name: fintrack-category-service
+    depends_on:
+      - category-db
+    environment:
+      DB_HOST: category-db
+      DB_PORT: 5432
+      DB_NAME: fintrack_category
+      DB_USER: fintrack
+      DB_PASS: fintrack123
+    ports:
+      - "8084:8084"
+    networks:
+      - fintrack-network
+
+  notification-service:
+    build: ./notification-service
+    container_name: fintrack-notification-service
+    depends_on:
+      - notification-db
+    environment:
+      DB_HOST: notification-db
+      DB_PORT: 5432
+      DB_NAME: fintrack_notification
+      DB_USER: fintrack
+      DB_PASS: fintrack123
+    ports:
+      - "8086:8086"
+    networks:
+      - fintrack-network
+
+  transaction-service:
+    build: ./transaction-service
+    container_name: fintrack-transaction-service
+    depends_on:
+      - transaction-db
+      - wallet-service
+      - category-service
+      - notification-service
+    environment:
+      DB_HOST: transaction-db
+      DB_PORT: 5432
+      DB_NAME: fintrack_transaction
+      DB_USER: fintrack
+      DB_PASS: fintrack123
+      WALLET_SERVICE_URL: http://wallet-service:8083
+      CATEGORY_SERVICE_URL: http://category-service:8084
+      NOTIFICATION_SERVICE_URL: http://notification-service:8086
+    ports:
+      - "8085:8085"
+    networks:
+      - fintrack-network
+
+networks:
+  fintrack-network:
+    driver: bridge

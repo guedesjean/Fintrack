@@ -1,0 +1,40 @@
+name: FinTrack Microservices CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        service:
+          - auth-service
+          - user-service
+          - wallet-service
+          - category-service
+          - transaction-service
+          - notification-service
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Build and test ${{ matrix.service }}
+        working-directory: ${{ matrix.service }}
+        run: mvn clean verify
+
+      - name: Build Docker image ${{ matrix.service }}
+        working-directory: ${{ matrix.service }}
+        run: docker build -t fintrack-${{ matrix.service }} .
